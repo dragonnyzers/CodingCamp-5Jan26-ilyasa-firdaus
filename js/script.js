@@ -20,6 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const saveEdit = document.getElementById("saveEdit");
     const cancelEdit = document.getElementById("cancelEdit");
     const deleteAllButton = document.getElementById("deleteAll");
+    const deleteCompletedButton = document.getElementById("deleteCompleted");
     const modalTitle = document.getElementById("modalTitle");
     const modalMessage = document.getElementById("modalMessage");
 
@@ -67,28 +68,33 @@ function renderTasks() {
     tasks.forEach((task, index) => {
         const li = document.createElement("li");
         li.className =
-            "bg-slate-700 p-3 rounded flex items-center justify-between";
+        "bg-slate-700 p-3 rounded flex items-start justify-between gap-4";
 
-         li.innerHTML = `
+        li.innerHTML = `
             <div class="flex-1">
                 <p class="font-semibold ${
-                    task.completed ? "line-through text-slate-400" : ""
+                task.completed ? "line-through text-slate-400" : ""
                 }">
-                    ${task.text}
+                ${task.text}
                 </p>
+
+                <div class="flex items-center gap-3 mt-1">
                 <p class="text-sm text-slate-400">Due: ${task.date}</p>
+
+                <span class="flex items-center gap-2 text-sm">
+                    <span class="w-2 h-2 rounded-full ${
+                    task.completed ? "bg-green-500" : "bg-yellow-500"
+                    }"></span>
+                <span class="${
+                    task.completed ? "text-green-400" : "text-yellow-400"
+                }">
+                    ${task.completed ? "Completed" : "Incomplete"}
+                </span>
+                </span>
+                </div>
             </div>
 
-            <span
-                class="text-sm px-2 py-1 rounded ${
-                    task.completed
-                        ? "bg-green-500 text-black"
-                        : "bg-yellow-500 text-black"
-                }">
-                ${task.completed ? "Completed" : "Incomplete"}
-            </span>
-
-            <div class="flex gap-2">
+            <div class="flex gap-2 shrink-0">
                 <button
                     class="edit bg-indigo-500 hover:bg-indigo-600 text-white px-2 py-1 rounded text-sm transition"
                     data-index="${index}">
@@ -105,7 +111,7 @@ function renderTasks() {
                     id="delete-${index}"
                     class="bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded text-sm transition">
                     Delete
-                </button>
+                    </button>
             </div>
         `;
 
@@ -179,6 +185,10 @@ saveEdit.addEventListener("click", () => {
         tasks = [];
     }
 
+    else if (modalMode === "deleteCompleted") {
+        tasks = tasks.filter(task => !task.completed);
+    }
+
     editModal.classList.add("hidden");
 
     modalMode = null;
@@ -208,6 +218,33 @@ deleteAllButton.addEventListener("click", () => {
     modalTitle.textContent = "Delete All Tasks";
     modalMessage.textContent =
         "Are you sure you want to delete ALL tasks? This action cannot be undone.";
+
+    modalMessage.classList.remove("hidden");
+    editText.classList.add("hidden");
+    editDate.classList.add("hidden");
+
+    saveEdit.textContent = "Delete";
+    saveEdit.classList.remove("bg-indigo-500");
+    saveEdit.classList.add("bg-red-600");
+
+    editModal.classList.remove("hidden");
+});
+
+deleteCompletedButton.addEventListener("click", () => {
+    const hasCompleted = tasks.some(task => task.completed);
+    if (!hasCompleted) {
+        alert("No completed tasks to delete");
+        return;
+    }
+
+    resetModalUI();
+
+    modalMode = "deleteCompleted";
+    editIndex = null;
+
+    modalTitle.textContent = "Delete Completed Tasks";
+    modalMessage.textContent =
+        "Are you sure you want to delete ALL completed tasks? This action cannot be undone.";
 
     modalMessage.classList.remove("hidden");
     editText.classList.add("hidden");
