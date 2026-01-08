@@ -21,12 +21,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const cancelEdit = document.getElementById("cancelEdit");
     const deleteAllButton = document.getElementById("deleteAll");
     const deleteCompletedButton = document.getElementById("deleteCompleted");
+    const filterSelect = document.getElementById("filter");
     const modalTitle = document.getElementById("modalTitle");
     const modalMessage = document.getElementById("modalMessage");
 
 let tasks = [];
 let editIndex = null;
 let modalMode = null; // "edit" or "deleteAll"
+let currentFilter = "all";
 
 function saveTasks() {
     localStorage.setItem("tasks", JSON.stringify(tasks));
@@ -65,7 +67,27 @@ function resetModalUI() {
 function renderTasks() {
     taskList.innerHTML = "";
 
-    tasks.forEach((task, index) => {
+    let filteredTasks = [...tasks];
+
+    switch (currentFilter) {
+        case "completed":
+            filteredTasks = filteredTasks.filter(t => t.completed);
+            break;
+
+        case "incompleted":
+            filteredTasks = filteredTasks.filter(t => !t.completed);
+            break;
+
+        case "duedate":
+            filteredTasks.sort(
+                (a, b) => new Date(a.date) - new Date(b.date)
+            );
+            break;
+        }
+    
+
+    filteredTasks.forEach(task => {
+        const index = tasks.indexOf(task);
         const li = document.createElement("li");
         li.className =
         "bg-slate-700 p-3 rounded flex items-start justify-between gap-4";
@@ -255,6 +277,11 @@ deleteCompletedButton.addEventListener("click", () => {
     saveEdit.classList.add("bg-red-600");
 
     editModal.classList.remove("hidden");
+});
+
+filterSelect.addEventListener("change", () => {
+    currentFilter = filterSelect.value;
+    renderTasks();
 });
 
 loadTasks();
